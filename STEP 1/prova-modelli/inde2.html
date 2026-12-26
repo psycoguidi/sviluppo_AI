@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cronometro Judo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #111827;
+      color: #f9fafb;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      width: min(100%, 700px);
+      padding: 28px;
+      border-radius: 20px;
+      background: #1f2937;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+    }
+    h1 { margin: 0 0 20px; font-size: 26px; }
+    .orologio { background: #030712; border-radius: 16px; padding: 24px 12px; }
+    #timer {
+      font-size: clamp(64px, 15vw, 116px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    #status { min-height: 22px; margin-top: 12px; color: #cbd5e1; font-weight: 700; }
+    .punteggi { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .lato { padding: 18px; border-radius: 14px; background: #374151; }
+    .lato.bianco { border-top: 5px solid #fff; }
+    .lato.blu { border-top: 5px solid #2563eb; }
+    .lato h2 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: .08em; }
+    .valore { display: block; margin: 10px 0 14px; font-size: 56px; font-weight: 800; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    button:hover { filter: brightness(.92); }
+    .pulsante-punteggio { width: 48px; font-size: 22px; }
+    .comandi { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .comandi button { min-width: 140px; padding: 14px 20px; }
+    #reset { background: #4b5563; color: #fff; }
+    .nota { color: #9ca3af; font-size: 14px; margin: 16px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cronometro Judo</h1>
+
+    <section class="orologio">
+      <div id="timer" role="timer">4:00</div>
+      <div id="status" aria-live="polite">Tempo regolamentare</div>
+    </section>
+
+    <section class="punteggi">
+      <div class="lato bianco">
+        <h2>Bianco</h2>
+        <span class="valore" id="whiteScore">0</span>
+        <button class="pulsante-punteggio" id="whiteMinus" type="button" aria-label="Togli un punto al bianco">−</button>
+        <button class="pulsante-punteggio" id="whitePlus" type="button" aria-label="Aggiungi un punto al bianco">+</button>
+      </div>
+      <div class="lato blu">
+        <h2>Blu</h2>
+        <span class="valore" id="blueScore">0</span>
+        <button class="pulsante-punteggio" id="blueMinus" type="button" aria-label="Togli un punto al blu">−</button>
+        <button class="pulsante-punteggio" id="bluePlus" type="button" aria-label="Aggiungi un punto al blu">+</button>
+      </div>
+    </section>
+
+    <div class="comandi">
+      <button id="startPause" type="button">Avvia</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p class="nota">Barra spaziatrice: avvia / pausa</p>
+  </main>
+
+  <script>
+    // Lettura degli elementi visuali del cronometro.
+    const timerEl = document.getElementById('timer');
+    const statusEl = document.getElementById('status');
+    const startPauseBtn = document.getElementById('startPause');
+    const whiteScoreEl = document.getElementById('whiteScore');
+    const blueScoreEl = document.getElementById('blueScore');
+
+    // Variabili di stato dell'incontro.
+    let secondi = 240;
+    let puntiBianco = 0;
+    let puntiBlu = 0;
+    let inEsecuzione = false;
+    let goldenScore = false;
+    let incontroFinito = false;
+    let intervallo = null;
+
+    // Format di visualizzazione: minuti:secondi.
+    function formattaTempo(totale) {
+      const minuti = Math.floor(totale / 60);
+      const resto = totale % 60;
+      return minuti + ':' + String(resto).padStart(2, '0');
+    }
+
+    // Disegno corrente di tempo e punteggi.
+    function disegna() {
+      timerEl.textContent = formattaTempo(secondi);
+      whiteScoreEl.textContent = String(puntiBianco);
+      blueScoreEl.textContent = String(puntiBlu);
+      startPauseBtn.textContent = inEsecuzione ? 'Pausa' : 'Avvia';
+    }
+
+    // Arresto dell'intervallo, senza azzerare il tempo.
+    function fermaTimer() {
+      inEsecuzione = false;
+      if (intervallo !== null) {
+        clearInterval(intervallo);
+        intervallo = null;
+      }
+      disegna();
+    }
+
+    // Chiusura con vincitore quando i punteggi sono diversi a tempo scaduto.
+    function chiudiConVincitore() {
+      incontroFinito = true;
+      fermaTimer();
+      statusEl.textContent = puntiBianco > puntiBlu ? 'Vince Bianco' : 'Vince Blu';
+    }
+
+    // Conteggio di un secondo alla volta, in discesa oppure in salita.
+    function faiUnPasso() {
+      if (goldenScore) {
+        secondi += 1;
+        disegna();
+        return;
+      }
+      secondi = Math.max(0, secondi - 1);
+      disegna();
+      if (secondi === 0) {
+        if (puntiBianco === puntiBlu) {
+          goldenScore = true;
+          statusEl.textContent = 'Golden score';
+        } else {
+          chiudiConVincitore();
+        }
+      }
+    }
+
+    // Alternanza avvio / pausa.
+    function avviaEPausa() {
+      if (incontroFinito) return;
+      if (inEsecuzione) {
+        fermaTimer();
+        return;
+      }
+      inEsecuzione = true;
+      disegna();
+      intervallo = setInterval(faiUnPasso, 1000);
+    }
+
+    // Modifica di un punteggio con limite inferiore a zero.
+    function modificaPunteggio(colore, delta) {
+      if (colore === 'bianco') {
+        puntiBianco = Math.max(0, puntiBianco + delta);
+      } else {
+        puntiBlu = Math.max(0, puntiBlu + delta);
+      }
+      disegna();
+    }
+
+    // Ripristino completo dell'incontro.
+    function azzeraTutto() {
+      fermaTimer();
+      secondi = 240;
+      puntiBianco = 0;
+      puntiBlu = 0;
+      goldenScore = false;
+      incontroFinito = false;
+      statusEl.textContent = 'Tempo regolamentare';
+      disegna();
+    }
+
+    // Collegamenti tra pulsanti e funzioni.
+    startPauseBtn.addEventListener('click', avviaEPausa);
+    document.getElementById('reset').addEventListener('click', azzeraTutto);
+    document.getElementById('whitePlus').addEventListener('click', () => modificaPunteggio('bianco', 1));
+    document.getElementById('whiteMinus').addEventListener('click', () => modificaPunteggio('bianco', -1));
+    document.getElementById('bluePlus').addEventListener('click', () => modificaPunteggio('blu', 1));
+    document.getElementById('blueMinus').addEventListener('click', () => modificaPunteggio('blu', -1));
+
+    // La barra spaziatrice comanda lo stesso interruttore del pulsante principale.
+    document.addEventListener('keydown', (evento) => {
+      if ((evento.code !== 'Space' && evento.key !== ' ') || evento.repeat) return;
+      evento.preventDefault();
+      avviaEPausa();
+    });
+
+    // Prima rappresentazione coerente con lo stato iniziale.
+    disegna();
+  </script>
+</body>
+</html>

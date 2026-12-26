@@ -1,0 +1,5 @@
+Il cronometro parte da 4:00 e scende fino a zero. Se il punteggio è pari, avvia il golden score e il tempo sale; altrimenti mostra il vincitore.
+Avvia/Pausa e la barra spaziatrice controllano il timer. I pulsanti modificano i punteggi senza scendere sotto zero; Reset ripristina l’incontro.
+
+tempo: 1.19 secondi
+token: non speficificati

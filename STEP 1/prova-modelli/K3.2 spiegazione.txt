@@ -1,0 +1,6 @@
+index1.html usa uno stato interno e un intervallo di 1 secondo: parte da 4:00 e scende; Avvia/Pausa e barra spaziatrice avviano e fermano il tempo.
+A 0:00, con punteggi pari, attiva il golden score e il tempo sale da 0:00; con punteggi diversi ferma il timer e mostra il vincitore.
+I pulsanti + e - modificano i punteggi di Bianco e Blu senza scendere sotto 0; Reset riporta tempo, punteggi e stato ai valori iniziali.
+
+Tempo impiegato: 56 secondi totali 
+Token usati: dato non disponibile nell'ambiente (contatore non accessibile).

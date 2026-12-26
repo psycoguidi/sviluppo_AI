@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <title>Cronometro Judo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101a30;
+      color: #f5f7fb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #243858 0, transparent 55%),
+        #101a30;
+    }
+
+    button { font: inherit; }
+
+    .match {
+      width: min(100%, 760px);
+      padding: clamp(22px, 5vw, 44px);
+      border: 1px solid #ffffff1a;
+      border-radius: 28px;
+      background: #17233b;
+      box-shadow: 0 24px 80px #050a1470;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #a7b6cf;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 30px;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      text-align: center;
+    }
+
+    .clock-panel {
+      padding: clamp(24px, 5vw, 38px) 16px 28px;
+      border: 1px solid #ffffff12;
+      border-radius: 22px;
+      background: #0e1729;
+      text-align: center;
+    }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(5rem, 18vw, 9.5rem);
+      font-weight: 800;
+      letter-spacing: -.075em;
+      line-height: 1;
+    }
+
+    .status {
+      min-height: 1.5em;
+      margin: 16px 0 0;
+      color: #b7c5dc;
+      font-size: .95rem;
+      font-weight: 700;
+    }
+
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .competitor {
+      padding: 20px;
+      border: 1px solid #ffffff1a;
+      border-radius: 18px;
+      background: #202e47;
+      text-align: center;
+    }
+
+    .competitor.white { border-top: 4px solid #f4f6fb; }
+    .competitor.blue { border-top: 4px solid #4d9dff; }
+
+    .competitor h2 {
+      margin: 0;
+      font-size: .9rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .score {
+      display: block;
+      margin: 4px 0 14px;
+      font-size: clamp(3.2rem, 10vw, 5rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .score-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .score-button {
+      width: 48px;
+      height: 44px;
+      border: 1px solid #ffffff2a;
+      border-radius: 12px;
+      background: #ffffff10;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .score-button:hover { background: #ffffff20; }
+    .score-button:focus-visible, .control:focus-visible {
+      outline: 3px solid #8fc2ff;
+      outline-offset: 3px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .control {
+      min-width: 150px;
+      min-height: 52px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .primary { background: #f4f6fb; color: #17233b; }
+    .primary:hover { background: #dbe5f4; }
+    .secondary { border: 1px solid #ffffff2a; background: transparent; color: #f5f7fb; }
+    .secondary:hover { background: #ffffff10; }
+
+    .hint {
+      margin: 20px 0 0;
+      color: #8999b4;
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .match { padding: 22px 16px; }
+      .scores { gap: 10px; }
+      .competitor { padding: 16px 10px; }
+      .control { min-width: 0; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="match" aria-label="Cronometro per incontro di judo">
+    <p class="eyebrow">Incontro</p>
+    <h1>Cronometro Judo</h1>
+
+    <section class="clock-panel" aria-live="polite">
+      <div class="timer" id="timer" role="timer" aria-label="Tempo rimanente">4:00</div>
+      <p class="status" id="status">Tempo regolamentare</p>
+    </section>
+
+    <section class="scores" aria-label="Punteggi">
+      <article class="competitor white">
+        <h2>Bianco</h2>
+        <output class="score" id="whiteScore" aria-label="Punteggio bianco">0</output>
+        <div class="score-actions">
+          <button class="score-button" id="whiteMinus" type="button" aria-label="Togli un punto al bianco">−</button>
+          <button class="score-button" id="whitePlus" type="button" aria-label="Aggiungi un punto al bianco">+</button>
+        </div>
+      </article>
+      <article class="competitor blue">
+        <h2>Blu</h2>
+        <output class="score" id="blueScore" aria-label="Punteggio blu">0</output>
+        <div class="score-actions">
+          <button class="score-button" id="blueMinus" type="button" aria-label="Togli un punto al blu">−</button>
+          <button class="score-button" id="bluePlus" type="button" aria-label="Aggiungi un punto al blu">+</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="controls">
+      <button class="control primary" id="startPause" type="button">Avvia</button>
+      <button class="control secondary" id="reset" type="button">Reset</button>
+    </div>
+    <p class="hint">Usa la barra spaziatrice per avviare o mettere in pausa</p>
+  </main>
+
+  <script>
+    // Stato dell'incontro: il tempo regolamentare scende, il golden score sale.
+    const timerDisplay = document.getElementById('timer');
+    const statusDisplay = document.getElementById('status');
+    const startPauseButton = document.getElementById('startPause');
+    const whiteScoreDisplay = document.getElementById('whiteScore');
+    const blueScoreDisplay = document.getElementById('blueScore');
+
+    let remainingSeconds = 240;
+    let whiteScore = 0;
+    let blueScore = 0;
+    let running = false;
+    let goldenScore = false;
+    let finished = false;
+    let intervalId = null;
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const remainder = seconds % 60;
+      return `${minutes}:${String(remainder).padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      whiteScoreDisplay.textContent = String(whiteScore);
+      blueScoreDisplay.textContent = String(blueScore);
+      startPauseButton.textContent = running ? 'Pausa' : 'Avvia';
+      timerDisplay.setAttribute('aria-label', goldenScore ? 'Tempo golden score trascorso' : 'Tempo rimanente');
+    }
+
+    function stopClock() {
+      running = false;
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      updateDisplay();
+    }
+
+    function finishWithWinner() {
+      stopClock();
+      finished = true;
+      const winner = whiteScore > blueScore ? 'Bianco' : 'Blu';
+      statusDisplay.textContent = `Vince ${winner}`;
+    }
+
+    function tick() {
+      if (goldenScore) {
+        remainingSeconds += 1;
+        updateDisplay();
+        return;
+      }
+
+      remainingSeconds = Math.max(0, remainingSeconds - 1);
+      updateDisplay();
+      if (remainingSeconds === 0) {
+        if (whiteScore === blueScore) {
+          goldenScore = true;
+          statusDisplay.textContent = 'Golden score';
+          updateDisplay();
+        } else {
+          finishWithWinner();
+        }
+      }
+    }
+
+    function toggleClock() {
+      if (finished) return;
+      if (running) {
+        stopClock();
+        return;
+      }
+      running = true;
+      statusDisplay.textContent = goldenScore ? 'Golden score' : 'Tempo regolamentare';
+      updateDisplay();
+      intervalId = setInterval(tick, 1000);
+    }
+
+    function changeScore(color, amount) {
+      if (color === 'white') {
+        whiteScore = Math.max(0, whiteScore + amount);
+      } else {
+        blueScore = Math.max(0, blueScore + amount);
+      }
+      updateDisplay();
+
+      // Nel golden score il primo punto assegna subito la vittoria.
+      if (goldenScore && whiteScore !== blueScore) finishWithWinner();
+    }
+
+    function resetMatch() {
+      if (intervalId !== null) clearInterval(intervalId);
+      intervalId = null;
+      remainingSeconds = 240;
+      whiteScore = 0;
+      blueScore = 0;
+      running = false;
+      goldenScore = false;
+      finished = false;
+      statusDisplay.textContent = 'Tempo regolamentare';
+      updateDisplay();
+    }
+
+    startPauseButton.addEventListener('click', toggleClock);
+    document.getElementById('reset').addEventListener('click', resetMatch);
+    document.getElementById('whitePlus').addEventListener('click', () => changeScore('white', 1));
+    document.getElementById('whiteMinus').addEventListener('click', () => changeScore('white', -1));
+    document.getElementById('bluePlus').addEventListener('click', () => changeScore('blue', 1));
+    document.getElementById('blueMinus').addEventListener('click', () => changeScore('blue', -1));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.code !== 'Space' || event.repeat) return;
+      if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+      event.preventDefault();
+      toggleClock();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>

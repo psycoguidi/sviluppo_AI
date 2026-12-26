@@ -13,9 +13,10 @@
     const inModifica = !!task;
     contenitore.innerHTML = '';
 
-    const form = document.createElement('form');
+    // Contenitore normale (non un <form>): l'anteprima in-app blocca
+    // l'invio dei form nativi, quindi il salvataggio parte dal pulsante.
+    const form = document.createElement('div');
     form.className = 'form-task';
-    form.noValidate = true;
 
     const h2 = document.createElement('h2');
     h2.textContent = inModifica ? 'Modifica la task' : 'Nuova task';
@@ -128,7 +129,7 @@
     const barra = document.createElement('div');
     barra.className = 'barra-pulsanti';
     const salva = document.createElement('button');
-    salva.type = 'submit';
+    salva.type = 'button';
     salva.className = 'btn btn-primario';
     salva.textContent = 'Salva';
     const annulla = document.createElement('button');
@@ -141,8 +142,7 @@
     form.append(campoTitolo, campoDescrizione, campoPriorita, campoCheckbox, bloccoScadenza, barra);
     contenitore.append(form);
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
+    function salvaTask() {
       pulisciErrori(form);
 
       const input = {
@@ -160,6 +160,16 @@
         return;
       }
       props.onSalva(risultato.dati);
+    }
+
+    salva.addEventListener('click', salvaTask);
+
+    // Invio nei campi di testo: salva; nella descrizione manda a capo.
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target !== areaDescrizione) {
+        e.preventDefault();
+        salvaTask();
+      }
     });
   }
 

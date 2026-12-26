@@ -1,0 +1,6 @@
+Il timer parte da 4:00 e scende di 1 secondo alla volta; il pulsante Avvia/Pausa e la barra spaziatrice lo avviano e lo fermano.
+A 0:00, con punteggi pari, entra nel golden score e il conteggio sale da 0:00; con punteggi diversi si ferma e mostra il vincitore.
+I pulsanti + e - aggiornano Bianco e Blu senza scendere sotto 0; Reset riporta tempo, punteggi e stato all'inizio.
+
+Tempo impiegato: circa 16 secondi totali
+Token usati: dato non disponibile nell'ambiente (contatore non accessibile).
