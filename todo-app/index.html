@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le mie task</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="intestazione">
+    <h1>Le mie task</h1>
+    <div class="azioni-globali">
+      <button id="esporta" class="btn btn-secondario" type="button">Esporta</button>
+      <button id="importa" class="btn btn-secondario" type="button">Importa</button>
+      <input type="file" id="file-importa" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="navigazione" aria-label="Sezioni del sito">
+    <button class="nav-btn attivo" type="button" data-sezione="lista">Task</button>
+    <button class="nav-btn" type="button" data-sezione="aggiungi">Aggiungi</button>
+    <button class="nav-btn" type="button" data-sezione="calendario">Calendario</button>
+    <button class="nav-btn" type="button" data-sezione="completate">Completate</button>
+    <button class="nav-btn" type="button" data-sezione="cestino">Cestino</button>
+  </nav>
+
+  <main>
+    <section id="sezione-lista" class="sezione attiva"><div id="contenuto-lista"></div></section>
+    <section id="sezione-aggiungi" class="sezione"><div id="contenuto-aggiungi"></div></section>
+    <section id="sezione-calendario" class="sezione"><div id="contenuto-calendario"></div></section>
+    <section id="sezione-completate" class="sezione"><div id="contenuto-completate"></div></section>
+    <section id="sezione-cestino" class="sezione"><div id="contenuto-cestino"></div></section>
+  </main>
+
+  <div id="finestra" class="finestra" hidden>
+    <div class="finestra-pannello" id="finestra-pannello" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="js/modelli/date.js"></script>
+  <script src="js/modelli/ordinamento.js"></script>
+  <script src="js/modelli/validazione.js"></script>
+  <script src="js/stato/store.js"></script>
+  <script src="js/stato/storage.js"></script>
+  <script src="js/componenti/badgePriorita.js"></script>
+  <script src="js/componenti/taskCard.js"></script>
+  <script src="js/componenti/finestra.js"></script>
+  <script src="js/viste/lista.js"></script>
+  <script src="js/viste/form.js"></script>
+  <script src="js/viste/calendario.js"></script>
+  <script src="js/viste/completate.js"></script>
+  <script src="js/viste/cestino.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "To-do list con priorità, calendario, completate e cestino",
+  "scripts": {
+    "test": "node --test"
+  }
+}
